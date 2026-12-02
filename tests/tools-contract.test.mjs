@@ -261,7 +261,7 @@ test('RGB invoices default to the network RGB proxy and honour an explicit overr
 
 const nodeMajor = Number(process.versions.node.split('.')[0])
 
-test('submarine swap tools read the /v2 maker and never fund an unknown swap', { skip: nodeMajor < 22 && '@kaleidorg/swap-sdk needs Node >= 22' }, async () => {
+test('submarine swap tools read the /v2 maker and never fund an unknown swap', { skip: nodeMajor < 22 && 'kaleidoswap needs Node >= 22' }, async () => {
   const { createServer } = await import('node:http')
   const { mkdtemp } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
@@ -300,6 +300,15 @@ test('submarine swap tools read the /v2 maker and never fund an unknown swap', {
       const created = await call('kaleidoswap_submarine_create', { invoice: 'lntbs1000n1pexample' })
       assert.equal(created.isError, true)
       assert.match(created.body.error, /mnemonic/)
+
+      // Off mainnet an L-USDT swap needs a locally pinned asset id; the maker's card is not trusted.
+      await withClient({ cwd, env: { ...env, LIQUID_MNEMONIC: TEST_MNEMONIC } }, async seeded => {
+        const res = await seeded.callTool({ name: 'kaleidoswap_submarine_create', arguments: { invoice: 'lntbs1000n1pexample' } })
+        assert.equal(res.isError, true)
+        assert.match(JSON.parse(res.content[0].text).error, /KALEIDOSWAP_LUSDT_ASSET_ID/)
+      })
+      const { readdir } = await import('node:fs/promises')
+      assert.deepEqual(await readdir(env.KALEIDOSWAP_SWAP_DIR), [], 'no swap key index may be reserved')
 
       // fund only accepts swaps this server created and persisted.
       const funded = await call('kaleidoswap_submarine_fund', { swap_id: 'not-ours' })

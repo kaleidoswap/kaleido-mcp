@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The submarine swap tools use the swap SDK under its new name, `kaleidoswap` (0.17), instead of the deprecated
+  `@kaleidorg/swap-sdk` 0.10. The optional Liquid wallet peer is now `@kaleidoswap/wdk-wallet-liquid` (was
+  `@kaleidorg/wdk-wallet-liquid`). Install the new names next to kaleido-mcp: `npm i kaleidoswap @kaleidoswap/wdk-wallet-liquid`.
+- `kaleidoswap_submarine_create` pins the L-USDT asset locally instead of trusting the maker's pair card. Off mainnet,
+  set `KALEIDOSWAP_LUSDT_ASSET_ID` to the deployment's L-USDT asset id; without it an L-USDT swap is refused before
+  a key index is reserved or the maker is contacted.
+
 ## [0.5.0] - 2026-10-09
 
 - Keep independent HTTP sessions alive across requests; bound idle session retention and return request errors without crashing the server.

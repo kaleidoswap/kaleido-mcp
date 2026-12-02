@@ -26,6 +26,7 @@
  *   KALEIDOSWAP_API_URL     — KaleidoSwap API (default on signet; required on mainnet); KALEIDO_API_URL is also accepted
  *   KALEIDOSWAP_MAKER_URL   — Boltz /v2 maker for submarine swaps (default: the signet maker; none on mainnet)
  *   KALEIDOSWAP_SWAP_DIR    — where submarine swap records (refund material) are kept (default: ~/.kaleido-mcp/swaps)
+ *   KALEIDOSWAP_LUSDT_ASSET_ID — L-USDT asset id the maker must swap (required for L-USDT swaps off mainnet)
  *   PORT                    — Enable StreamableHTTP on this port (default: stdio)
  *   MCP_HOST                — HTTP bind address (default: 127.0.0.1)
  *   MCP_AUTH_TOKEN          — Bearer token for HTTP mode; required for non-loopback binding
@@ -95,6 +96,7 @@ async function main() {
     swapNetwork: NETWORK === 'mainnet' ? 'mainnet' : 'signet',
     makerV2Url: process.env.KALEIDOSWAP_MAKER_URL,
     swapStateDir: process.env.KALEIDOSWAP_SWAP_DIR,
+    swapLusdtAssetId: process.env.KALEIDOSWAP_LUSDT_ASSET_ID,
   }
 
   const label = `${NETWORK}: Spark(${WDK_SEED ? SPARK_NET : 'disabled'}) + Liquid(${LIQUID_MNEMONIC ? LIQUID_NET : 'disabled'}) + RLN(${RLN_URL}) + KaleidoSwap(${KALEIDO_URL})`
