@@ -1,6 +1,6 @@
 /**
  * KaleidoSwap submarine swaps on the Boltz /v2-shaped maker (kaleidoswap-maker-rs),
- * through @kaleidorg/swap-sdk: pay a Lightning invoice from Liquid funds.
+ * through kaleidoswap: pay a Lightning invoice from Liquid funds.
  *
  *   kaleidoswap_submarine_pairs   — what can be swapped into a Lightning payment, limits, fees
  *   kaleidoswap_submarine_create  — open a swap for an invoice; no funds move yet
@@ -13,7 +13,7 @@
  * possible from the mnemonic plus that file. `fund` reads amount, asset and address
  * from the persisted record only; the model passes nothing but the swap id.
  *
- * @kaleidorg/swap-sdk is an optional peer (it needs Node >= 22): it is imported on
+ * kaleidoswap is an optional peer (it needs Node >= 22): it is imported on
  * first use, so the tools register on any runtime and report how to install it.
  */
 import { mkdir, readFile, readdir, open, access } from 'node:fs/promises'
@@ -21,7 +21,7 @@ import { atomicWrite, reserveFunding, syncDirectory } from './swap-storage.js'
 import { join } from 'node:path'
 import { z } from 'zod'
 import type { WdkMcpServer } from '@tetherto/wdk-mcp-toolkit'
-import type { LiquidAccount } from '@kaleidorg/wdk-wallet-liquid'
+import type { LiquidAccount } from '@kaleidoswap/wdk-wallet-liquid'
 
 export interface SubmarineToolsConfig {
   /** swap-sdk network: the maker's chain. Only signet and regtest have a maker today. */
@@ -32,6 +32,11 @@ export interface SubmarineToolsConfig {
   mnemonic?: string
   /** Directory where swap records are persisted. */
   stateDir: string
+  /**
+   * L-USDT asset id the swap must carry, pinned locally and never taken from the
+   * maker. Required off mainnet; on mainnet the canonical Liquid USDt is used.
+   */
+  lusdtAssetId?: string
   /** Liquid wallet that funds L-USDT / L-BTC lockups. */
   liquid?: LiquidAccount
 }
@@ -65,14 +70,14 @@ export function registerSubmarineTools(server: WdkMcpServer, config: SubmarineTo
 
   async function sdk(): Promise<SwapSdk> {
     sdkPromise ??= (async () => {
-      const mod = await import('@kaleidorg/swap-sdk')
+      const mod = await import('kaleidoswap')
       await mod.init()
       return mod
     })().catch(error => {
       sdkPromise = null
       const e = error as { code?: string, message?: string }
-      if (e?.code === 'ERR_MODULE_NOT_FOUND' || e?.message?.includes('@kaleidorg/swap-sdk')) {
-        throw new Error('@kaleidorg/swap-sdk is not installed (it needs Node >= 22). Install it next to kaleido-mcp: npm i @kaleidorg/swap-sdk')
+      if (e?.code === 'ERR_MODULE_NOT_FOUND' || /Cannot find (package|module) 'kaleidoswap'/.test(e?.message ?? '')) {
+        throw new Error('kaleidoswap is not installed (it needs Node >= 22). Install it next to kaleido-mcp: npm i kaleidoswap')
       }
       throw error
     })
@@ -171,6 +176,9 @@ export function registerSubmarineTools(server: WdkMcpServer, config: SubmarineTo
     async ({ invoice, from_asset = 'L-USDT' }: { invoice: string, from_asset?: FromAsset }) => {
       try {
         if (!config.mnemonic) return fail('No wallet mnemonic configured (LIQUID_MNEMONIC or WDK_SEED): swap keys cannot be derived.')
+        if (from_asset === 'L-USDT' && config.network !== 'mainnet' && !config.lusdtAssetId) {
+          return fail(`L-USDT on ${config.network} has no canonical asset id: set KALEIDOSWAP_LUSDT_ASSET_ID to the deployment's L-USDT asset.`)
+        }
         const m = await sdk()
         const api = await client()
         const pairs = await api.submarinePairs()
@@ -180,14 +188,16 @@ export function registerSubmarineTools(server: WdkMcpServer, config: SubmarineTo
         const index = await nextIndex()
         const key = m.SwapMasterKey.fromWalletMnemonic(config.mnemonic, config.network).deriveSwapKey(index)
         // createSubmarineSwap validates the response (invoice hash, refund key, lockup
-        // tree, Liquid asset ids) against the pair card before returning it.
+        // tree, amount) against the pair card, and the L-USDT asset against the local
+        // pin rather than the maker's card, before returning it.
         const response = await api.createSubmarineSwap(config.network, {
           from: from_asset,
           to: 'BTC',
           invoice,
           refundPublicKey: key.publicKey,
           pairHash: card.hash,
-        })
+        }, undefined, undefined, from_asset === 'L-USDT' ? config.lusdtAssetId : undefined)
+        const fromAssetId: string | undefined = (from_asset === 'L-USDT' ? config.lusdtAssetId : undefined) ?? response.assetId ?? card.fromAssetId
         // Re-derive the lockup against our own refund key: a tree we could not
         // refund must fail here, before anything is funded.
         m.SwapScript.fromSubmarine(from_asset === 'BTC' ? 'bitcoin' : 'liquid', config.network, response, key.publicKey)
@@ -201,20 +211,21 @@ export function registerSubmarineTools(server: WdkMcpServer, config: SubmarineTo
           makerUrl: makerUrl(),
           createdAt: new Date().toISOString(),
           response,
-          ...(card.fromAssetId ? { fromAssetId: card.fromAssetId } : {}),
+          ...(fromAssetId ? { fromAssetId } : {}),
         }
         await save(record)
 
-        return t(JSON.stringify({
+        // toJson: the response amounts and heights are bigints.
+        return t(m.toJson({
           swap_id: response.id,
           from_asset,
-          ...(card.fromAssetId ? { asset_id: card.fromAssetId } : {}),
+          ...(fromAssetId ? { asset_id: fromAssetId } : {}),
           expected_amount: String(response.expectedAmount),
           lockup_address: response.address,
-          timeout_block_height: response.timeoutBlockHeight,
+          timeout_block_height: Number(response.timeoutBlockHeight),
           fees: card.fees,
           next: 'Ask the user to confirm, then call kaleidoswap_submarine_fund with this swap_id.',
-        }, null, 2))
+        }, 2))
       } catch (error) {
         return fail(String((error as Error).message ?? error))
       }

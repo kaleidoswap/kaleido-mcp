@@ -50,7 +50,7 @@ their wallet package, which is not installed by default to keep `npx` fast:
 # Spark
 WDK_SEED="word1 ... word12" npx -y -p kaleido-mcp -p @tetherto/wdk-wallet-spark kaleido-mcp
 # Liquid
-LIQUID_MNEMONIC="word1 ... word12" npx -y -p kaleido-mcp -p @kaleidorg/wdk-wallet-liquid kaleido-mcp
+LIQUID_MNEMONIC="word1 ... word12" npx -y -p kaleido-mcp -p @kaleidoswap/wdk-wallet-liquid kaleido-mcp
 ```
 
 If a seed is set but the package is missing, the server starts without those tools and says which
@@ -157,7 +157,7 @@ Local signet runs with defaults. Mainnet requires an API URL; remote HTTP bindin
 | `RGB_PROXY_ENDPOINT` | per network | RGB proxy used by `wdk_create_rgb_invoice` / `wdk_send_asset` when no `transport_endpoints` are passed |
 | `WDK_SEED` | — | BIP-39 mnemonic. Enables Spark and the camelCase WDK built-in tools (needs `@tetherto/wdk-wallet-spark` installed); without it they are not loaded at all |
 | `SPARK_NETWORK` | per network | `MAINNET` or `REGTEST` |
-| `LIQUID_MNEMONIC` | `WDK_SEED` | BIP-39 mnemonic for the Liquid wallet. Enables the `liquid_*` tools (needs `@kaleidorg/wdk-wallet-liquid` installed); without it (and without `WDK_SEED`) the Liquid modules are not loaded |
+| `LIQUID_MNEMONIC` | `WDK_SEED` | BIP-39 mnemonic for the Liquid wallet. Enables the `liquid_*` tools (needs `@kaleidoswap/wdk-wallet-liquid` installed); without it (and without `WDK_SEED`) the Liquid modules are not loaded |
 | `LIQUID_NETWORK` | per network | `mainnet`, `testnet` or `regtest` |
 | `LIQUID_ESPLORA_URL` | network default | Esplora API base URL for the Liquid wallet |
 | `SPARK_SCAN_API_KEY` | — | SparkScan API key |
@@ -167,6 +167,7 @@ Local signet runs with defaults. Mainnet requires an API URL; remote HTTP bindin
 | `KALEIDO_ENV_NAME` | — | Default environment for `kaleido_node_up/stop/down/ps` |
 | `KALEIDOSWAP_MAKER_URL` | signet maker | Boltz `/v2` maker for the `kaleidoswap_submarine_*` tools (default `https://maker.signet.kaleidoswap.com/v2`; no default on mainnet) |
 | `KALEIDOSWAP_SWAP_DIR` | `~/.kaleido-mcp/swaps` | Where submarine swap records are kept. They hold what a refund needs besides the mnemonic: keep this directory |
+| `KALEIDOSWAP_LUSDT_ASSET_ID` | — | L-USDT asset id an `L-USDT` submarine swap must carry. Required off mainnet (USDT is issued per deployment); on mainnet the canonical Liquid USDt is used. The SDK refuses a maker whose pair card advertises another asset |
 | `PORT` | — | Serve Streamable HTTP on this port instead of stdio (`GET /health` for probes) |
 | `MCP_HOST` | `127.0.0.1` | HTTP bind address; non-loopback requires `MCP_AUTH_TOKEN` |
 | `MCP_AUTH_TOKEN` | — | Require `Authorization: Bearer <token>` in HTTP mode; mandatory for non-loopback listeners |
@@ -181,7 +182,7 @@ and mnemonics are configured. The full, generated list with parameters is in [do
 | Group | Prefix | Highlights |
 | --- | --- | --- |
 | KaleidoSwap DEX | `kaleidoswap_` | `get_assets`, `get_pairs`, `get_quote`, `atomic_init/execute/status`, `lsp_*` |
-| KaleidoSwap submarine swaps | `kaleidoswap_submarine_` | pay a Lightning invoice from L-USDT/L-BTC: `pairs`, `create`, `fund`, `status` (needs `@kaleidorg/swap-sdk`, Node ≥ 22) |
+| KaleidoSwap submarine swaps | `kaleidoswap_submarine_` | pay a Lightning invoice from L-USDT/L-BTC: `pairs`, `create`, `fund`, `status` (needs `kaleidoswap`, Node ≥ 22) |
 | RGB Lightning Node | `wdk_` | balances, RGB issuance, assets and invoices, channels, payments, `atomic_taker` |
 | Spark wallet | `spark_` | balance, Lightning and Spark invoices, deposits/withdrawals, token transfers (needs `WDK_SEED`) |
 | Liquid wallet | `liquid_` | address, L-BTC and asset balances, UTXOs, history, L-BTC and asset sends (needs `LIQUID_MNEMONIC` or `WDK_SEED`) |
@@ -222,8 +223,8 @@ this against your channels first and return the shortfall as an error instead of
 ### Submarine swap flow (pay Lightning from Liquid)
 
 These use the new Boltz `/v2`-shaped maker ([kaleidoswap-maker-rs](https://github.com/kaleidoswap/kaleidoswap-maker-rs))
-through [`@kaleidorg/swap-sdk`](https://www.npmjs.com/package/@kaleidorg/swap-sdk), an optional peer that needs Node ≥ 22
-(`npm i @kaleidorg/swap-sdk`). Only signet has a public maker today.
+through [`kaleidoswap`](https://www.npmjs.com/package/kaleidoswap), an optional peer that needs Node ≥ 22
+(`npm i kaleidoswap`). Only signet has a public maker today.
 
 1. `kaleidoswap_submarine_pairs` — what can pay a Lightning invoice (live: `L-USDT → BTC`), limits and fees
 2. `kaleidoswap_submarine_create { invoice, from_asset }` — opens the swap; returns the exact amount to lock. No funds move

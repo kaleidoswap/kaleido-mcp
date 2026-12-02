@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import type { WdkMcpServer } from '@tetherto/wdk-mcp-toolkit'
-import type { LiquidAccount } from '@kaleidorg/wdk-wallet-liquid'
+import type { LiquidAccount } from '@kaleidoswap/wdk-wallet-liquid'
 
 export function registerLiquidTools(server: WdkMcpServer, account: LiquidAccount): void {
   // -----------------------------------------------------------------------
