@@ -8,16 +8,17 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: npm-release
     permissions:
       contents: read
-      id-token: write  # for npm provenance
+      id-token: write  # npm trusted publishing and provenance
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
@@ -26,7 +27,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Install the npm CLI used to publish
+        run: npm install --global npm@11.21.3 --ignore-scripts --no-audit --no-fund
+
       - name: Publish
         run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
