@@ -47,7 +47,7 @@
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@tetherto/wdk-mcp-toolkit": "github:tetherto/wdk-mcp-toolkit#a77a546d16bdcdacfb29d88afe208d02af10bbf0",
     "kaleido-sdk": "^0.1.18",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "@kaleidoswap/wdk-wallet-liquid": "^1.0.0-beta.12",
@@ -82,6 +82,6 @@
       "zod": "$zod"
     },
     "axios": "^1.20.0",
-    "@hono/node-server": "^1.19.15"
+    "@hono/node-server": "^2.1.3"
   }
 }
