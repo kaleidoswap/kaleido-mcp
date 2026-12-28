@@ -10,6 +10,7 @@
 - `kaleidoswap_submarine_create` pins the L-USDT asset locally instead of trusting the maker's pair card. Off mainnet,
   set `KALEIDOSWAP_LUSDT_ASSET_ID` to the deployment's L-USDT asset id; without it an L-USDT swap is refused before
   a key index is reserved or the maker is contacted.
+- Dependencies are refreshed to their current releases; the minimum `zod` is now 4.6.6.
 
 ## [0.5.0] - 2026-10-09
 
