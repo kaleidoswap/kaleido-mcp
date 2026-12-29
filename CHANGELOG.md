@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The submarine swap tools use the swap SDK `kaleidoswap` 0.20 (was 0.17). `KALEIDOSWAP_MAKER_URL` must use HTTPS,
+  except on a loopback host. Update the peer next to kaleido-mcp: `npm i kaleidoswap@^0.20.0`.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added
