@@ -52,7 +52,7 @@
   "peerDependencies": {
     "@kaleidoswap/wdk-wallet-liquid": "^1.0.0-beta.12",
     "@tetherto/wdk-wallet-spark": "^1.0.0-beta.28",
-    "kaleidoswap": "^0.17.0"
+    "kaleidoswap": "^0.20.0"
   },
   "peerDependenciesMeta": {
     "@kaleidoswap/wdk-wallet-liquid": {
@@ -69,7 +69,7 @@
     "@kaleidoswap/wdk-wallet-liquid": "^1.0.0-beta.12",
     "@tetherto/wdk-wallet-spark": "^1.0.0-beta.28",
     "@types/node": "^26.6.4",
-    "kaleidoswap": "^0.17.0",
+    "kaleidoswap": "^0.20.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
