@@ -2,9 +2,14 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
 - `RLN_BEARER_TOKEN` authenticates the RGB Lightning Node tools against a node that requires an access token.
+- `kaleidoswap_get_quote` returns the full `fee` and a readable `fee_display`, so quotes with only a variable fee no
+  longer look free.
+- `rln_list_channels` returns `total_outbound_sat` and `total_inbound_sat`.
 
 ### Changed
 
@@ -15,6 +20,11 @@
   set `KALEIDOSWAP_LUSDT_ASSET_ID` to the deployment's L-USDT asset id; without it an L-USDT swap is refused before
   a key index is reserved or the maker is contacted.
 - Dependencies are refreshed to their current releases; the minimum `zod` is now 4.6.6.
+
+### Fixed
+
+- `rln_get_swap` reads the taker side by default, which the node requires.
+- `rln_list_assets` accepts asset schemas in any common casing (`NIA`, `nia`, `Nia`).
 
 ## [0.5.0] - 2026-10-09
 
