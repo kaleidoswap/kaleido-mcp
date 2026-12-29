@@ -154,6 +154,7 @@ Local signet runs with defaults. Mainnet requires an API URL; remote HTTP bindin
 | `KALEIDOSWAP_API_URL` | per network | KaleidoSwap API base URL (no path suffix); required on mainnet |
 | `KALEIDO_API_URL` | — | Alias for `KALEIDOSWAP_API_URL`; also passed to the `kaleido` CLI as `--api-url` |
 | `RLN_NODE_URL` | `http://localhost:3001` | RGB Lightning Node HTTP API used by the `wdk_*` and swap tools |
+| `RLN_BEARER_TOKEN` | — | Access token for the RGB Lightning Node, when it requires authentication; it is never sent to the maker |
 | `RGB_PROXY_ENDPOINT` | per network | RGB proxy used by `wdk_create_rgb_invoice` / `wdk_send_asset` when no `transport_endpoints` are passed |
 | `WDK_SEED` | — | BIP-39 mnemonic. Enables Spark and the camelCase WDK built-in tools (needs `@tetherto/wdk-wallet-spark` installed); without it they are not loaded at all |
 | `SPARK_NETWORK` | per network | `MAINNET` or `REGTEST` |

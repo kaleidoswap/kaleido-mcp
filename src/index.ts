@@ -22,6 +22,7 @@
  *   LIQUID_NETWORK          — mainnet | testnet | regtest (default: testnet on signet, mainnet on mainnet)
  *   LIQUID_ESPLORA_URL      — Liquid Esplora API base URL
  *   RLN_NODE_URL            — RLN daemon URL (default: http://localhost:3001)
+ *   RLN_BEARER_TOKEN        — access token for the RLN daemon (only if it requires authentication)
  *   RGB_PROXY_ENDPOINT      — default RGB proxy for RGB invoices (default: per KALEIDO_NETWORK)
  *   KALEIDOSWAP_API_URL     — KaleidoSwap API (default on signet; required on mainnet); KALEIDO_API_URL is also accepted
  *   KALEIDOSWAP_MAKER_URL   — Boltz /v2 maker for submarine swaps (default: the signet maker; none on mainnet)
@@ -87,6 +88,7 @@ async function main() {
     sparkScanApiKey: process.env.SPARK_SCAN_API_KEY,
     sparkUsdtToken: process.env.SPARK_USDT_TOKEN,
     rlnNodeUrl: RLN_URL,
+    rlnBearerToken: process.env.RLN_BEARER_TOKEN || undefined,
     kaleidoswapApiUrl: KALEIDO_URL,
     rgbProxyEndpoint: RGB_PROXY,
     liquidMnemonic: LIQUID_MNEMONIC,

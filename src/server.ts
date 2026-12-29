@@ -78,6 +78,7 @@ export interface KaleidoMcpConfig {
   sparkUsdtToken?: string
   /** RLN node HTTP URL (e.g. http://localhost:3001) */
   rlnNodeUrl: string
+  rlnBearerToken?: string
   /** KaleidoSwap API base URL */
   kaleidoswapApiUrl: string
   /** Default RGB proxy advertised on RGB invoices */
@@ -168,6 +169,7 @@ export async function createServer(config: KaleidoMcpConfig): Promise<WdkMcpServ
   const sdk = KaleidoClient.create({
     baseUrl: config.kaleidoswapApiUrl,
     nodeUrl: config.rlnNodeUrl,
+    nodeApiKey: config.rlnBearerToken,
   })
 
   // -------------------------------------------------------------------------

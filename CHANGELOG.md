@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `RLN_BEARER_TOKEN` authenticates the RGB Lightning Node tools against a node that requires an access token.
+
 ### Changed
 
 - The submarine swap tools use the swap SDK under its new name, `kaleidoswap` (0.17), instead of the deprecated
